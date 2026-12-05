@@ -45,3 +45,15 @@ npm.cmd run test:browser
 ```
 
 浏览器测试使用正常 TLS 校验，不忽略证书错误。
+
+## 共享访问计数
+
+页头显示所有访客共用的累计访问次数。每次打开或刷新页面通过 `POST /api/visits` 登记一次；操作调色或切换场景不会增加次数。`GET /api/visits` 只读取数字。数字从功能启用时开始累计，不伪造历史数据。
+
+Python 标准库服务 `visit-counter.py` 仅监听 `127.0.0.1:8767`，由 Nginx 代理 API，SQLite 事务保证并发增加不会丢失。数据保存在 `/var/lib/celestelvy-visits/visits.sqlite3`，独立于网站版本目录，网站更新与服务重启不清零。服务代码安装在 `/opt/celestelvy-visits/`，使用 `celestelvy-visits.service` 开机自启。静态网站单独发布时须另行部署该服务；不可用时显示 `—`。
+
+```sh
+systemctl status celestelvy-visits
+curl https://christmas.iokhd.com/api/visits
+python3 tests/visit-counter.test.py
+```

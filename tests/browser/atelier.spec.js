@@ -2,10 +2,37 @@ import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
 test.beforeEach(async ({ page }) => {
+  await page.route('**/api/visits', (route) => route.fulfill({ json: { count: 1234 } }));
   await page.goto('/');
   await expect(page.locator('.theme-dot')).toHaveCount(4);
   await expect(page.locator('#webgl-error')).toBeHidden();
   await expect(page.locator('.christmas-countdown')).toBeVisible();
+});
+
+test('shared visit total appears on desktop and mobile without counting UI clicks', async ({ page }) => {
+  await expect(page.locator('#visit-count')).toHaveText('1,234');
+  await expect(page.locator('.site-visits')).toBeVisible();
+  let registrations = 0;
+  await page.route('**/api/visits', (route) => {
+    expect(route.request().method()).toBe('POST');
+    registrations++;
+    return route.fulfill({ json: { count: 1235 } });
+  });
+  await page.reload();
+  await expect(page.locator('#visit-count')).toHaveText('1,235');
+  await page.locator('#btn-appearance').click();
+  await page.locator('#btn-appearance-close').click();
+  expect(registrations).toBe(1);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect(page.locator('.site-visits')).toBeVisible();
+  await expect(page.locator('.wordmark')).toBeVisible();
+  const visits = await page.locator('.site-visits').boundingBox();
+  const share = await page.locator('#btn-mobile-share').boundingBox();
+  expect(visits.x + visits.width).toBeLessThanOrEqual(share.x);
+  await page.route('**/api/visits', (route) => route.fulfill({ status: 503, json: { error: 'Unavailable' } }));
+  await page.reload();
+  await expect(page.locator('#visit-count')).toHaveText('—');
+  await expect(page.locator('#webgl-error')).toBeHidden();
 });
 
 test('presets, custom colors and ambience persist after refresh', async ({ page }) => {

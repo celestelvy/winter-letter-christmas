@@ -6,3 +6,5 @@ dist/
 test-results/
 playwright-report/
 .local/
+__pycache__/
+*.pyc

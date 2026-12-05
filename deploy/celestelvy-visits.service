@@ -1,0 +1,23 @@
+[Unit]
+Description=Celestelvy persistent visit counter
+After=network.target
+
+[Service]
+Type=simple
+User=www
+Group=www
+ExecStart=/usr/bin/python3 /opt/celestelvy-visits/visit-counter.py
+Environment=VISITS_DATABASE=/var/lib/celestelvy-visits/visits.sqlite3
+Environment=VISITS_PORT=8767
+Restart=on-failure
+RestartSec=3
+StateDirectory=celestelvy-visits
+StateDirectoryMode=0750
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/celestelvy-visits
+
+[Install]
+WantedBy=multi-user.target

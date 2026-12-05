@@ -2,6 +2,7 @@ import './style.css';
 import './atelier.css';
 import { Atelier } from './ui/Atelier.js';
 import { mountChristmasCountdown } from './ui/ChristmasCountdown.js';
+import { mountVisitCounter } from './ui/VisitCounter.js';
 import { Experience } from './scene/Experience.js';
 import { HandController } from './interaction/HandController.js';
 import { Controls } from './ui/Controls.js';
@@ -10,6 +11,7 @@ import { readTreeShare, treeShareUrl } from './storage/TreeShare.js';
 
 const canvas = document.getElementById('scene');
 mountChristmasCountdown();
+mountVisitCounter();
 const errorOverlay = document.getElementById('webgl-error');
 const errorTitle = document.getElementById('webgl-error-title');
 const errorText = document.getElementById('webgl-error-text');
