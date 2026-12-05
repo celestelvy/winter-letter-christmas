@@ -60,7 +60,7 @@ export class Atelier {
       controls.syncRotateUI();
     }
     if (new URLSearchParams(location.search).get('v') === '1') {
-      this.toast('收到一份冬日来信，愿你圣诞快乐。');
+      this.toast('收到一份来自 Celestelvy 的祝福，愿你圣诞快乐。');
     }
     if (import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY) {
       document.getElementById('btn-tree-share').classList.remove('hidden');
@@ -301,7 +301,7 @@ export class Atelier {
       let dialog = document.getElementById('local-share-dialog');
       if (!dialog) {
         dialog = document.createElement('dialog'); dialog.id = 'local-share-dialog'; dialog.className = 'tree-share-dialog';
-        dialog.innerHTML = '<div class="photo-modal-header"><strong>分享这份冬日来信</strong><form method="dialog"><button class="cam-close" aria-label="关闭">×</button></form></div><p class="photo-modal-tip">复制下方链接，送出你的配色和祝福。照片仅保存在本机。</p><input class="blessing-input" readonly aria-label="来信分享链接" style="margin-top:16px" />';
+        dialog.innerHTML = '<div class="photo-modal-header"><strong>分享 Celestelvy 圣诞祝福</strong><form method="dialog"><button class="cam-close" aria-label="关闭">×</button></form></div><p class="photo-modal-tip">复制下方链接，送出你的配色和祝福。照片仅保存在本机。</p><input class="blessing-input" readonly aria-label="来信分享链接" style="margin-top:16px" />';
         document.body.append(dialog);
       }
       dialog.querySelector('input').value = url.href;
@@ -321,7 +321,7 @@ export class Atelier {
       ctx.fillStyle = '#0b201b'; ctx.fillRect(0, 0, 1200, 1600);
       ctx.strokeStyle = '#687557'; ctx.lineWidth = 1; ctx.strokeRect(48, 48, 1104, 1504);
       ctx.fillStyle = '#cbb782'; ctx.textAlign = 'center'; ctx.font = '18px "Segoe UI",sans-serif';
-      ctx.fillText('✳   冬 日 来 信   /   A LITTLE CHRISTMAS', 600, 112);
+      ctx.fillText('✳   Celestelvy   /   A LITTLE CHRISTMAS', 600, 112);
       ctx.fillStyle = '#ece8d7'; ctx.font = '72px Georgia,serif'; ctx.fillText('A little Christmas,', 600, 224);
       ctx.fillStyle = '#d3c295'; ctx.font = 'italic 76px Georgia,serif'; ctx.fillText('a little magic.', 600, 310);
       // Fit the captured WebGL frame without stretching its perspective.
@@ -347,7 +347,7 @@ export class Atelier {
       const blob = await new Promise((resolve) => poster.toBlob(resolve, 'image/png'));
       if (!blob) throw new Error('贺卡导出失败，请重试');
       const url = URL.createObjectURL(blob); const anchor = document.createElement('a');
-      anchor.href = url; anchor.download = '冬日来信-Christmas.png'; document.body.append(anchor); anchor.click(); anchor.remove();
+      anchor.href = url; anchor.download = 'Celestelvy-Christmas.png'; document.body.append(anchor); anchor.click(); anchor.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
       this.toast('贺卡已生成，愿这一刻温暖你的冬天。');
     } catch (error) {

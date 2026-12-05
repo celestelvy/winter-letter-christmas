@@ -1,4 +1,4 @@
-# 冬日来信 · A Little Christmas
+# Celestelvy · A Little Christmas
 
 基于 `zwxll/galaxy-christmas-tree` 修改的圣诞互动网页。界面采用松绿底色、奶油白衬线排版和暖金点缀，以全屏居中的粒子树为主体。保留原始 `README.md`、Git 历史和来源说明。
 

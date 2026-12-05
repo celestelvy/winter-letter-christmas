@@ -93,7 +93,7 @@ test('exports a real 1200 × 1600 PNG greeting card', async ({ page }) => {
   const downloaded = page.waitForEvent('download');
   await page.locator('#btn-save-card').click();
   const download = await downloaded;
-  expect(download.suggestedFilename()).toBe('冬日来信-Christmas.png');
+  expect(download.suggestedFilename()).toBe('Celestelvy-Christmas.png');
   const data = await readFile(await download.path());
   expect(data.subarray(1, 4).toString()).toBe('PNG');
   expect(data.readUInt32BE(16)).toBe(1200);
@@ -102,15 +102,15 @@ test('exports a real 1200 × 1600 PNG greeting card', async ({ page }) => {
   await download.saveAs('test-results/christmas-card.png');
 });
 
-test('full screen layouts and appearance panel fit phones, landscape, tablets and large desktops', async ({ page }) => {
-  for (const viewport of [
+for (const viewport of [
     { width: 2560, height: 1440 }, { width: 1920, height: 1080 },
     { width: 1440, height: 900 }, { width: 1280, height: 720 },
     { width: 1024, height: 768 }, { width: 768, height: 1024 },
     { width: 430, height: 932 }, { width: 390, height: 844 },
     { width: 360, height: 640 }, { width: 320, height: 568 },
     { width: 844, height: 390 },
-  ]) {
+]) {
+  test(`full screen layout and appearance panel fit ${viewport.width} × ${viewport.height}`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.waitForTimeout(100);
     const dimensions = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: window.innerWidth, height: document.documentElement.scrollHeight }));
@@ -140,8 +140,8 @@ test('full screen layouts and appearance panel fit phones, landscape, tablets an
       expect(countdown.y + countdown.height).toBeLessThanOrEqual(canvas.y);
     }
     await page.locator('#btn-appearance-close').click();
-  }
-});
+  });
+}
 
 test('mobile controls keep the tree visible and support tabs, outside tap and Escape', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
