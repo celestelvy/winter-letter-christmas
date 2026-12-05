@@ -52,6 +52,8 @@ npm.cmd run test:browser
 
 Python 标准库服务 `visit-counter.py` 仅监听 `127.0.0.1:8767`，由 Nginx 代理 API，SQLite 事务保证并发增加不会丢失。数据保存在 `/var/lib/celestelvy-visits/visits.sqlite3`，独立于网站版本目录，网站更新与服务重启不清零。服务代码安装在 `/opt/celestelvy-visits/`，使用 `celestelvy-visits.service` 开机自启。静态网站单独发布时须另行部署该服务；不可用时显示 `—`。
 
+同一服务也提供分享短链接：`POST /api/share` 保存当前配色、动效与祝福，返回随机短路径；`GET /s/<随机标识>` 还原到带参数的页面链接。数据保存在同一 SQLite 的 `shares` 表中，重启或更新后继续有效。照片不上传到短链接服务。短链接服务不可用时前端自动使用完整参数链接，仍可复制和生成二维码。
+
 ```sh
 systemctl status celestelvy-visits
 curl https://christmas.iokhd.com/api/visits

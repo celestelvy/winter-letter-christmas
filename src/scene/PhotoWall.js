@@ -122,12 +122,14 @@ export class PhotoWall {
       const side = Math.min(img.width, img.height);
       const sx = (img.width - side) * 0.5;
       const sy = (img.height - side) * 0.5;
-      const outSize = Math.min(768, Math.max(256, side));
+      const outSize = Math.min(768, side);
       const sq = document.createElement('canvas');
       sq.width = outSize;
       sq.height = outSize;
       const sctx = sq.getContext('2d', { colorSpace: 'srgb' }) || sq.getContext('2d');
       if (sctx) {
+        sctx.imageSmoothingEnabled = true;
+        sctx.imageSmoothingQuality = 'high';
         sctx.drawImage(img, sx, sy, side, side, 0, 0, outSize, outSize);
         tex.image = sq;
       } else {
@@ -179,6 +181,9 @@ export class PhotoWall {
       photoMat,
       frameMat,
       tex,
+      focusTex: null,
+      focusLoading: false,
+      disposed: false,
       treeBase: new THREE.Vector3(),
       scatterBase: new THREE.Vector3(),
       phase: seed * Math.PI * 2,
@@ -206,8 +211,10 @@ export class PhotoWall {
   }
 
   _disposeItem(item) {
+    item.disposed = true;
     this.group.remove(item.cardGroup);
     item.tex.dispose();
+    item.focusTex?.dispose();
     item.photoMat.dispose();
     item.frameMat.dispose();
   }
@@ -280,6 +287,14 @@ export class PhotoWall {
 
     for (const item of this.items) {
       const isFocused = mode === 'FOCUS' && item.id === focusedId;
+      item.isFocused = isFocused;
+      if (isFocused && !item.focusTex && !item.focusLoading) this._loadFocusTexture(item);
+      if (!isFocused && item.focusTex) {
+        item.photoMat.map = item.tex;
+        item.photoMat.needsUpdate = true;
+        item.focusTex.dispose();
+        item.focusTex = null;
+      }
       let targetScale = 1.0;
       let targetOpacity = 0.0;
 
@@ -373,5 +388,28 @@ export class PhotoWall {
     this.sharedPhotoGeom.dispose();
     this.sharedFrameGeom.dispose();
     this.sharedFrameTex.dispose();
+  }
+
+  _loadFocusTexture(item) {
+    item.focusLoading = true;
+    const image = new Image();
+    if (/^https?:\/\//i.test(item.dataUrl)) image.crossOrigin = 'anonymous';
+    image.onload = () => {
+      item.focusLoading = false;
+      if (item.disposed || !item.isFocused) return;
+      const side = Math.min(image.naturalWidth, image.naturalHeight);
+      const size = Math.min(2048, side, this.renderer?.capabilities?.maxTextureSize || 2048);
+      const canvas = document.createElement('canvas'); canvas.width = size; canvas.height = size;
+      const ctx = canvas.getContext('2d', { colorSpace: 'srgb' });
+      if (!ctx) return;
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(image, (image.naturalWidth - side) / 2, (image.naturalHeight - side) / 2, side, side, 0, 0, size, size);
+      const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace;
+      texture.minFilter = THREE.LinearMipmapLinearFilter;
+      texture.anisotropy = Math.min(8, this.renderer?.capabilities?.getMaxAnisotropy?.() || 4);
+      item.focusTex = texture; item.photoMat.map = texture; item.photoMat.needsUpdate = true;
+    };
+    image.onerror = () => { item.focusLoading = false; };
+    image.src = item.dataUrl;
   }
 }

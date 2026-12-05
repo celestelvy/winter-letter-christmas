@@ -1,4 +1,5 @@
 import { THEMES, THEME_ORDER } from '../config/themes.js';
+import { ShareStudio } from './ShareStudio.js';
 
 const STORAGE_KEY = 'winter_letter_settings_v1';
 const PALETTE = {
@@ -51,6 +52,7 @@ export class Atelier {
       node.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[node.dataset.icon] || ''}</svg>`;
     });
 
+    this.shareStudio = new ShareStudio(this);
     this.restore();
     this.syncLetter();
     this.bind();
@@ -286,27 +288,20 @@ export class Atelier {
     this.toastTimer = setTimeout(() => toast.classList.remove('visible'), 4200);
   }
 
-  async share() {
-    const url = new URL(location.href);
-    url.search = ''; url.hash = '';
-    url.searchParams.set('v', '1');
-    const settings = this.settings();
-    Object.entries(settings).forEach(([key, value]) => url.searchParams.set(key, typeof value === 'boolean' ? (value ? '1' : '0') : String(value)));
-    url.searchParams.set('title', this.controls.greetingEl.textContent.trim().slice(0, 120));
-    url.searchParams.set('note', JSON.stringify(this.controls.blessing));
-    try {
-      await navigator.clipboard.writeText(url.href);
-      this.toast('来信链接已复制，包含配色与祝福；照片仅保存在本机。');
-    } catch {
-      let dialog = document.getElementById('local-share-dialog');
-      if (!dialog) {
-        dialog = document.createElement('dialog'); dialog.id = 'local-share-dialog'; dialog.className = 'tree-share-dialog';
-        dialog.innerHTML = '<div class="photo-modal-header"><strong>分享 Celestelvy 圣诞祝福</strong><form method="dialog"><button class="cam-close" aria-label="关闭">×</button></form></div><p class="photo-modal-tip">复制下方链接，送出你的配色和祝福。照片仅保存在本机。</p><input class="blessing-input" readonly aria-label="来信分享链接" style="margin-top:16px" />';
-        document.body.append(dialog);
-      }
-      dialog.querySelector('input').value = url.href;
-      dialog.showModal(); dialog.querySelector('input').select();
-    }
+  shareSnapshot() {
+    return {
+      ...this.settings(),
+      title: this.controls.greetingEl.textContent.trim().slice(0, 120),
+      note: {
+        to: this.controls.blessing.to.slice(0, 40),
+        lines: this.controls.blessing.lines.slice(0, 12).map((line) => line.slice(0, 160)),
+      },
+    };
+  }
+
+  share() {
+    this.setAppearance(false);
+    this.shareStudio.open();
   }
 
   async saveCard() {
@@ -314,6 +309,21 @@ export class Atelier {
     if (button.disabled) return;
     button.disabled = true;
     try {
+      const poster = this.createCard();
+      const blob = await new Promise((resolve) => poster.toBlob(resolve, 'image/png'));
+      if (!blob) throw new Error('贺卡导出失败，请重试');
+      const url = URL.createObjectURL(blob); const anchor = document.createElement('a');
+      anchor.href = url; anchor.download = 'Celestelvy-Christmas.png'; document.body.append(anchor); anchor.click(); anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      this.toast('贺卡已生成，愿这一刻温暖你的冬天。');
+    } catch (error) {
+      this.toast(error.message || '贺卡生成失败，请稍后重试。');
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  createCard() {
       const frame = this.experience.captureTreePosterFrame();
       const poster = document.createElement('canvas'); poster.width = 1200; poster.height = 1600;
       const ctx = poster.getContext('2d');
@@ -344,17 +354,7 @@ export class Atelier {
       ctx.font = '23px "Microsoft YaHei",sans-serif'; ctx.fillStyle = '#c5cdb4';
       this.drawWrapped(ctx, this.controls.blessing.lines.join('  '), 600, 1387, 900, 38, 3);
       ctx.font = 'italic 22px Georgia,serif'; ctx.fillStyle = '#c5b580'; ctx.fillText('With love, always.  ·  December 25', 600, 1520);
-      const blob = await new Promise((resolve) => poster.toBlob(resolve, 'image/png'));
-      if (!blob) throw new Error('贺卡导出失败，请重试');
-      const url = URL.createObjectURL(blob); const anchor = document.createElement('a');
-      anchor.href = url; anchor.download = 'Celestelvy-Christmas.png'; document.body.append(anchor); anchor.click(); anchor.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-      this.toast('贺卡已生成，愿这一刻温暖你的冬天。');
-    } catch (error) {
-      this.toast(error.message || '贺卡生成失败，请稍后重试。');
-    } finally {
-      button.disabled = false;
-    }
+      return poster;
   }
 
   drawWrapped(ctx, text, x, y, maxWidth, lineHeight, maxLines) {

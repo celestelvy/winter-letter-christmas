@@ -687,16 +687,23 @@ export class Controls {
       const files = Array.from(e.target.files || []);
       e.target.value = '';
       if (!files.length) return;
+      const uploadStatus = document.getElementById('photo-upload-status');
+      this.btnPhotoUpload.disabled = true;
+      let succeeded = 0;
+      const failures = [];
       for (const file of files) {
+        uploadStatus.textContent = `正在优化照片 ${succeeded + failures.length + 1} / ${files.length}…`;
         try {
-          const normalized = await normalizeImageFile(file);
+          const normalized = await normalizeImageFile(file, { square: true });
           const item = {
             id: `photo-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
             ...normalized,
           };
           await this.photoStore?.add(item);
           this.experience.photoWall.addPhoto(item);
+          succeeded++;
         } catch (err) {
+          failures.push(err.message || '图片处理失败');
           console.warn('Upload photo skipped:', err);
         }
       }
@@ -704,6 +711,10 @@ export class Controls {
         this.experience.photoWall.setVisible(true);
       }
       this.refreshPhotoUI();
+      this.btnPhotoUpload.disabled = false;
+      uploadStatus.textContent = failures.length
+        ? `已添加 ${succeeded} 张，${failures.length} 张未成功：${failures[0]}`
+        : `已添加 ${succeeded} 张高清照片，点击可放大查看。`;
     });
 
     this.btnPhotoClear?.addEventListener('click', async () => {
@@ -742,7 +753,7 @@ export class Controls {
     });
 
     document.addEventListener('keydown', (e) => {
-      if (this.editingGreeting || document.getElementById('tree-share-dialog').open) return;
+      if (this.editingGreeting || document.querySelector('dialog[open]')) return;
       if (e.key === 'Escape') {
         if (this.blessingModal && !this.blessingModal.classList.contains('hidden')) {
           this.closeBlessingModal();

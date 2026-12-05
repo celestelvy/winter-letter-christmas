@@ -1,0 +1,72 @@
+.share-studio {
+  box-sizing: border-box;
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: auto;
+  padding: 25px;
+  border: 1px solid #b8c59b44;
+  border-radius: 15px;
+  background: #122b22;
+  color: #e2e3cc;
+  box-shadow: 0 25px 100px #0006;
+  scrollbar-width: thin;
+  scrollbar-color: #6f825b transparent;
+}
+.share-studio::backdrop { background: #06170fbd; backdrop-filter: blur(12px); }
+.share-studio-heading { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+.share-studio-heading .eyebrow { color: #afac7f; font-size: 7px; }
+.share-studio-heading h2 { font: 400 23px 'Songti SC', SimSun, serif; letter-spacing: 1px; margin: 10px 0 0; }
+.share-studio-heading form { margin: 0; }
+.share-studio-heading .panel-close { font-size: 21px; padding: 0; }
+.share-intro { font-size: 11px; line-height: 1.8; color: #9eaf91; margin: 12px 0 20px; }
+.share-tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; gap: 4px; background: #071d1559; border: 1px solid #b0c08a1c; border-radius: 8px; }
+.share-tabs button { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 39px; border: 0; border-radius: 5px; background: transparent; color: #98aa89; font-size: 12px; }
+.share-tabs button[aria-selected=true] { background: #d4bc8418; color: #e0d9b6; }
+.share-tabs svg { width: 16px; height: 16px; }
+.qr-preview-wrap { padding: 23px 0; display: flex; justify-content: center; }
+.share-qr-paper { display: flex; flex-direction: column; align-items: center; width: 244px; min-height: 288px; background: #f6f4e9; color: #243c2a; padding: 20px 16px 17px; border-radius: 8px; box-shadow: 0 8px 35px #0002; }
+.qr-brand { font: 24px Georgia, serif; letter-spacing: .5px; }
+#share-qr-image { display: block; width: 202px; height: 202px; object-fit: contain; margin-top: 4px; image-rendering: pixelated; }
+.qr-invitation { font-size: 10px; letter-spacing: 1px; color: #647358; margin-top: 4px; }
+.share-loading { display: flex; align-items: center; justify-content: center; padding: 30px 12px; font-size: 12px; line-height: 1.9; text-align: center; color: #9eae90; min-height: 180px; }
+.share-qr-paper .share-loading { color: #6a795c; font-size: 10px; width: 200px; }
+.card-preview-wrap { display: flex; justify-content: center; align-items: center; min-height: 200px; margin: 19px 0; padding: 0; }
+#share-card-image { display: block; max-width: 100%; width: auto; max-height: min(400px, 42dvh); object-fit: contain; border: 1px solid #adb98a3b; border-radius: 5px; box-shadow: 0 8px 35px #0003; -webkit-touch-callout: default; user-select: auto; }
+.share-image-actions { display: flex; gap: 9px; }
+.share-image-actions button { display: flex; align-items: center; justify-content: center; gap: 9px; flex: 1; padding: 12px 8px; min-height: 43px; border: 1px solid #d5d9b4; border-radius: 6px; font-size: 12px; letter-spacing: .5px; }
+.share-image-actions svg { width: 15px; height: 15px; }
+.share-primary { background: #dedfc4; color: #233b2a; }
+.share-primary:hover { background: #eeecd4; }
+.share-secondary { background: transparent; color: #d8d6b8; border-color: #afc08a55 !important; }
+.share-mobile-tip { font-size: 9px; color: #8da17e; text-align: center; margin: 10px 0 0; }
+.share-link-row { margin-top: 20px; display: flex; border: 1px solid #adbf8a33; border-radius: 6px; overflow: hidden; background: #091f1770; }
+.share-link-row input { min-width: 0; flex: 1; width: 100%; padding: 12px; border: 0; background: transparent; font: 10px 'Segoe UI', sans-serif; color: #91a782; text-overflow: ellipsis; outline-offset: -3px; }
+.share-link-row button { display: flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; padding: 11px 12px; border: 0; border-left: 1px solid #adbf8a33; background: #c7cf9d09; color: #ccd5ad; font-size: 10px; }
+.share-link-row svg { width: 13px; height: 13px; }
+.share-system-link { display: flex; align-items: center; justify-content: center; width: 100%; gap: 8px; border: 0; background: transparent; padding: 15px 0 0; color: #c5cb9f; font-size: 11px; }
+.share-system-link svg { width: 14px; height: 14px; }
+.share-status { font-size: 11px; line-height: 1.8; color: #d7ce9f; margin: 12px 0 0; }
+.share-status:empty { display: none; }
+.share-privacy { font-size: 9px; line-height: 1.9; color: #829776; text-align: center; margin: 15px 0 0; }
+@media (max-width: 480px) {
+  .share-studio { width: calc(100vw - 24px); max-height: calc(100dvh - 28px); padding: 20px; border-radius: 16px; }
+  .share-studio-heading h2 { font-size: 21px; }
+  .share-intro { font-size: 10px; margin-bottom: 15px; }
+  .qr-preview-wrap { padding: 18px 0; }
+  .share-qr-paper { min-height: 250px; width: 230px; padding-top: 17px; padding-bottom: 15px; }
+  .qr-brand { font-size: 22px; }
+  #share-qr-image { width: 188px; height: 188px; }
+  .share-link-row { margin-top: 17px; }
+}
+@media (max-height: 650px) {
+  .share-studio { padding: 18px; }
+  .share-intro { margin: 9px 0 12px; }
+  .share-qr-paper { width: 200px; min-height: 0; padding: 12px 10px; }
+  #share-qr-image { width: 160px; height: 160px; }
+  .qr-brand { font-size: 21px; }
+  .qr-invitation { font-size: 9px; }
+  .qr-preview-wrap { padding: 14px 0; }
+  .share-privacy { margin-top: 10px; font-size: 8px; }
+}
