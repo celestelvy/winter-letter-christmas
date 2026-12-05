@@ -108,6 +108,8 @@ export class Experience {
     this._lastHoverCheckTs = 0;
     this.scatterFactor = 0;
     this.autoRotate = true;
+    this.motionSpeed = 0.7;
+    this.snowEnabled = true;
 
     this.introDuration = 3.6;
     this.introElapsed = 0;
@@ -155,15 +157,17 @@ export class Experience {
     this._bindEvents();
     this.setQuality(this.quality);
     this._resize();
+    this.canvasSizeObserver = new ResizeObserver(() => this._resize());
+    this.canvasSizeObserver.observe(this.canvas);
     this._startLoop();
   }
 
   _isPortraitPhone() {
-    return this.mobile && window.innerHeight > window.innerWidth * 1.1;
+    return window.innerWidth <= 900 && window.innerHeight > window.innerWidth * 1.1;
   }
 
   _defaultDistance() {
-    return this._isPortraitPhone() ? 22.0 : 23.0;
+    return this._isPortraitPhone() ? 16.8 : 18.3;
   }
 
   _initRenderer() {
@@ -227,8 +231,8 @@ export class Experience {
       uniforms: {
         u_scene: { value: null },
         u_bloom: { value: null },
-        u_bloomStrength: { value: 0.44 },
-        u_exposure: { value: 0.92 },
+        u_bloomStrength: { value: 0.36 },
+        u_exposure: { value: 0.78 },
         u_aspect: { value: 1.0 },
         u_skyBase: { value: new THREE.Vector3(...this.targetTheme.skyBase) },
         u_skyGlow: { value: new THREE.Vector3(...this.targetTheme.skyGlow) },
@@ -313,6 +317,28 @@ export class Experience {
     this._emitStatus();
   }
 
+  setCustomColors(treeHex, starHex) {
+    const valid = /^#[0-9a-f]{6}$/i;
+    if (!valid.test(treeHex) || !valid.test(starHex)) return;
+    const hdr = (hex, gain) => {
+      const n = parseInt(hex.slice(1), 16);
+      return [(n >> 16) / 255 * gain, ((n >> 8) & 255) / 255 * gain, (n & 255) / 255 * gain];
+    };
+    const theme = THEMES[this.themeId];
+    this.targetTheme = {
+      ...theme,
+      name: '我的冬日配色',
+      accent: starHex,
+      palette: [hdr(starHex, 2.8), hdr(treeHex, 2.5), hdr(starHex, 3.2), hdr(treeHex, 1.6), hdr(starHex, 3.8)],
+      starBody: hdr(starHex, 3.6),
+      starCore: hdr(starHex, 9.5),
+      ribbonColor: hdr(starHex, 2.9),
+      sparkColors: [hdr(starHex, 4), hdr(treeHex, 3.4), [3.8, 3.8, 3.2]],
+    };
+    this.photoWall.setThemeAccent(starHex);
+    this._emitStatus();
+  }
+
   setMode(mode) {
     if (mode !== 'FOCUS') {
       this.focusedPhotoId = null;
@@ -322,7 +348,7 @@ export class Experience {
     } else {
       this.mode = 'FOCUS';
     }
-    if (this.mode !== 'SCATTER') {
+    if (this.mode === 'FOCUS') {
       this.onReticleUpdate({ visible: false });
     }
     this.onFocusChange(this.focusedPhotoId);
@@ -446,7 +472,7 @@ export class Experience {
 
   applyHandInput(hand, dt) {
     const showReticle = Boolean(
-      hand?.detected && this.mode === 'SCATTER' && this.photoWall.shouldRender()
+      hand?.detected && this.mode !== 'FOCUS' && this.photoWall.shouldRender()
     );
 
     if (showReticle) {
@@ -517,7 +543,7 @@ export class Experience {
     try {
       this.yaw = -Math.PI / 2;
       this.pitch = 0.22;
-      this.distance = 25.5;
+      this.distance = this._defaultDistance();
       this.scatterFactor = 0;
       this.introProgress = 1;
       this.photoWall.setVisible(false);
@@ -720,7 +746,7 @@ export class Experience {
     this.renderer.setRenderTarget(null);
     this.renderer.render(this.postScene, this.postCamera);
 
-    // 6. 独立渲染 3D 照片挂件（绕过 Bloom 与色调映射，树形态下完全跳过零开销）
+    // 6. 两种形态均独立渲染照片，绕过 Bloom 与色调映射保持原色。
     if (this.photoWall.shouldRender()) {
       this.renderer.clearDepth();
       this.renderer.render(this.photoScene, this.camera);
@@ -791,7 +817,6 @@ export class Experience {
         let handled = false;
         if (
           this.photoWall.shouldRender() &&
-          (this.mode === 'SCATTER' || this.mode === 'FOCUS') &&
           this.introProgress >= 0.72
         ) {
           const rect = this.canvas.getBoundingClientRect();
@@ -839,9 +864,14 @@ export class Experience {
       if (!this.active) return;
       this.rafId = requestAnimationFrame(tick);
 
+      if (document.hidden) {
+        this.lastTs = 0;
+        return;
+      }
+
       const dt = this.lastTs ? Math.min((now - this.lastTs) / 1000, 0.08) : 0.016;
       this.lastTs = now;
-      this.elapsed += dt;
+      this.elapsed += dt * this.motionSpeed;
 
       // 开场生长动画推进
       if (this.introProgress < 1) {
@@ -865,7 +895,7 @@ export class Experience {
 
       if (!this.dragging.size && this.autoRotate && this.mode !== 'FOCUS') {
         const rotSpeed = this.mode === 'SCATTER' ? 0.045 : 0.08;
-        this.targetYaw += dt * rotSpeed;
+        this.targetYaw += dt * rotSpeed * this.motionSpeed;
       }
 
       const camDamp = 1 - Math.exp(-dt * (this.introProgress < 0.9 ? 3.2 : 11.0));
@@ -913,6 +943,7 @@ export class Experience {
   }
 
   dispose() {
+    this.canvasSizeObserver?.disconnect();
     this.active = false;
     cancelAnimationFrame(this.rafId);
     window.removeEventListener('resize', this._onResize);

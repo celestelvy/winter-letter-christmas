@@ -1,4 +1,7 @@
 import './style.css';
+import './atelier.css';
+import { Atelier } from './ui/Atelier.js';
+import { mountChristmasCountdown } from './ui/ChristmasCountdown.js';
 import { Experience } from './scene/Experience.js';
 import { HandController } from './interaction/HandController.js';
 import { Controls } from './ui/Controls.js';
@@ -6,6 +9,7 @@ import { PhotoStore } from './storage/PhotoStore.js';
 import { readTreeShare, treeShareUrl } from './storage/TreeShare.js';
 
 const canvas = document.getElementById('scene');
+mountChristmasCountdown();
 const errorOverlay = document.getElementById('webgl-error');
 const errorTitle = document.getElementById('webgl-error-title');
 const errorText = document.getElementById('webgl-error-text');
@@ -67,8 +71,7 @@ async function start() {
     },
     onIntroReveal: () => document.body.classList.remove('intro-pending'),
     onIntroComplete: () => {
-      controls?.playIntroPoetry();
-      handController.schedulePreload();
+      document.body.classList.remove('intro-pending');
     },
     onFocusChange: () => controls?.syncModeUI(),
     onReticleUpdate: (st) => controls?.updateReticle(st),
@@ -85,9 +88,7 @@ async function start() {
         controls?.syncModeUI();
       }
     },
-    hasPhotos: () =>
-      experience.photoWall.hasVisiblePhotos() &&
-      (experience.mode === 'SCATTER' || experience.mode === 'FOCUS'),
+    hasPhotos: () => experience.photoWall.hasVisiblePhotos(),
     onPinchGrab: (ndcX, ndcY) => {
       experience.grabNearestPhoto(ndcX, ndcY, true);
     },
@@ -105,6 +106,7 @@ async function start() {
   });
 
   controls = new Controls({ experience, handController, photoStore, sharedTree });
+  new Atelier(experience, controls);
   controls.updateStatus({
     count: experience.treeParticles.particleCount,
     mode: experience.mode,

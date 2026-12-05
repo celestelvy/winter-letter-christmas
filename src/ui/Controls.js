@@ -9,11 +9,8 @@ const BLESSING_STORAGE_KEY = 'galaxy_tree_blessing';
 const DEFAULT_BLESSING = {
   to: 'TO: 亲爱的你',
   lines: [
-    '圣诞快乐！',
-    '但愿这个冬天，爱与好运同在，',
-    '在无法预料的未来里，',
-    '我们平安就好。',
-    '祝眉目舒展，顺问冬安。',
+    '愿你所盼的，都如约而至。',
+    '愿这个冬天，有人陪你看雪。',
   ],
 };
 
@@ -329,7 +326,13 @@ export class Controls {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'theme-dot';
-      btn.style.background = theme.swatch;
+      const swatch = document.createElement('span');
+      swatch.className = 'swatch';
+      swatch.style.background = theme.swatch;
+      const label = document.createElement('span');
+      label.className = 'theme-name';
+      label.textContent = ['松间暖金', '玫瑰香槟', '雪夜极光', '暮色星紫'][THEME_ORDER.indexOf(id)];
+      btn.append(swatch, label);
       btn.title = theme.name;
       btn.setAttribute('aria-label', `切换${theme.name}主题`);
       btn.dataset.themeId = id;
@@ -349,11 +352,11 @@ export class Controls {
       const compact = this.experience.mobile || this.viewportW <= 820;
       if (compact) {
         this.hintEl.textContent = this.shared
-          ? '单指旋转 · 双指缩放 · 点击撒星光/照片'
-          : '单指旋转 · 双指缩放 · 点击撒星光 · 点击文字改祝福';
+          ? '单指旋转 · 双指缩放 · 轻触洒落星光'
+          : '单指旋转 · 双指缩放 · 轻触洒落星光';
       } else {
         this.hintEl.textContent =
-          '拖拽旋转 · 滚轮缩放 · 点击撒星光/照片 · G 抓照片 · Space 暂停 · X 星云';
+          '拖动旋转 · 滚轮缩放 · 轻触洒落星光';
       }
     };
     update();
@@ -371,6 +374,7 @@ export class Controls {
 
     for (const [id, btn] of this.themeButtons) {
       btn.classList.toggle('active', id === themeId);
+      btn.setAttribute('aria-pressed', String(id === themeId));
     }
   }
 
@@ -385,6 +389,12 @@ export class Controls {
     const isFocus = this.experience.mode === 'FOCUS';
     this.modeLabel.textContent = isScatter ? '聚合成树' : '星云散开';
     this.btnMode.classList.toggle('active', isScatter || isFocus);
+    const tree = document.getElementById('view-tree');
+    const scatter = document.getElementById('view-scatter');
+    tree?.classList.toggle('selected', !isScatter && !isFocus);
+    scatter?.classList.toggle('selected', isScatter || isFocus);
+    tree?.setAttribute('aria-pressed', String(!isScatter && !isFocus));
+    scatter?.setAttribute('aria-pressed', String(isScatter || isFocus));
   }
 
   updateStatus({ count, ms, mode, theme, fps }) {
@@ -550,8 +560,9 @@ export class Controls {
       this.handReticle.classList.toggle('is-pinching', nextPinching);
       prev.pinching = nextPinching;
     }
-    const px = Math.round(x * this.viewportW);
-    const py = Math.round(y * this.viewportH);
+    const sceneRect = this.experience.canvas.getBoundingClientRect();
+    const px = Math.round(sceneRect.left + x * sceneRect.width);
+    const py = Math.round(sceneRect.top + y * sceneRect.height);
     if (!prev.visible || px !== prev.px || py !== prev.py) {
       this.handReticle.style.transform = `translate3d(${px}px, ${py}px, 0) translate(-50%, -50%)`;
       prev.px = px;
@@ -600,7 +611,10 @@ export class Controls {
   setToolbarHidden(hidden) {
     this.toolbarHidden = Boolean(hidden);
     document.body.classList.toggle('toolbar-hidden', this.toolbarHidden);
+    document.querySelectorAll('.customizer, .letter-column, .site-header, .site-footer, .scene-controls').forEach((node) => { node.inert = this.toolbarHidden; });
     this.btnToolbarShow?.classList.toggle('hidden', !this.toolbarHidden);
+    document.dispatchEvent(new Event('toolbar-visibility'));
+    (this.toolbarHidden ? this.btnToolbarShow : this.btnToolbarHide)?.focus();
   }
 
   _bindEvents() {
@@ -661,6 +675,7 @@ export class Controls {
       localStorage.setItem(BLESSING_STORAGE_KEY, JSON.stringify(this.blessing));
       this.closeBlessingModal();
       this.playIntroPoetry();
+      document.dispatchEvent(new Event('blessing-saved'));
     });
     this.btnPhotoClose?.addEventListener('click', () => this.closePhotoModal());
     this.photoModal?.addEventListener('click', (e) => {
@@ -712,6 +727,11 @@ export class Controls {
     this.greetingEl.addEventListener('click', () => this._beginEditGreeting());
     this.greetingEl.addEventListener('blur', () => this._finishEditGreeting(true));
     this.greetingEl.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && !this.editingGreeting) {
+        e.preventDefault();
+        this._beginEditGreeting();
+        return;
+      }
       if (e.key === 'Enter') {
         e.preventDefault();
         this._finishEditGreeting(true);

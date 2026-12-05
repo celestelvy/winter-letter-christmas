@@ -115,6 +115,17 @@ export const THEMES = {
   },
 };
 
+// A quiet evergreen canvas connects the WebGL scene to the editorial layout.
+for (const theme of Object.values(THEMES)) {
+  theme.skyBase = [0.043, 0.125, 0.106];
+  theme.skyGlow = [0.008, 0.016, 0.003];
+  theme.floorHaze = [0.015, 0.025, 0.005];
+}
+THEMES.classicEmerald.name = '松间暖金';
+THEMES.pinkGold.name = '玫瑰香槟';
+THEMES.auroraIce.name = '雪夜极光';
+THEMES.violetNebula.name = '暮色星紫';
+
 export const THEME_ORDER = ['classicEmerald', 'pinkGold', 'auroraIce', 'violetNebula'];
 
 export const QUALITY_PRESETS = {

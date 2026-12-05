@@ -1,4 +1,3 @@
-import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
 import { mediaPipeAssetLoader } from './MediaPipeAssetLoader.js';
 
 const HAND_CONNECTIONS = [
@@ -137,6 +136,7 @@ export class HandController {
   async _resolveWasmFilenames() {
     if (this.resolvedWasmFiles) return this.resolvedWasmFiles;
     try {
+      const { FilesetResolver } = await import('@mediapipe/tasks-vision');
       const fileset = await FilesetResolver.forVisionTasks('');
       const loaderFile = (fileset?.wasmLoaderPath || '').replace(/^\/+/, '') || 'vision_wasm_internal.js';
       const wasmFile = (fileset?.wasmBinaryPath || '').replace(/^\/+/, '') || 'vision_wasm_internal.wasm';
@@ -174,6 +174,7 @@ export class HandController {
   }
 
   async _createLandmarker(onProgress) {
+    const { HandLandmarker } = await import('@mediapipe/tasks-vision');
     const { loaderFile, wasmFile } = await this._resolveWasmFilenames();
     const { loaderBytes, wasmBytes, modelBytes } = await mediaPipeAssetLoader.loadBundle({
       loaderFile,

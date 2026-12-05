@@ -32,11 +32,11 @@ export class PhotoWall {
     this._projVec = new THREE.Vector3();
     this._worldPos = new THREE.Vector3();
 
-    this.photoRadius = 0.46;
-    this.frameSize = 1.44;
-    this.sharedPhotoGeom = new THREE.CircleGeometry(this.photoRadius, 64);
-    this.sharedFrameGeom = new THREE.CircleGeometry(this.frameSize * 0.5, 64);
-    this.sharedFrameTex = this._createLuminousRingTexture();
+    this.photoSize = 1.08;
+    this.frameSize = 1.24;
+    this.sharedPhotoGeom = new THREE.PlaneGeometry(this.photoSize, this.photoSize);
+    this.sharedFrameGeom = new THREE.PlaneGeometry(this.frameSize, this.frameSize);
+    this.sharedFrameTex = this._createSquareFrameTexture();
     this._sortList = [];
   }
 
@@ -64,109 +64,31 @@ export class PhotoWall {
     }
   }
 
-  _createLuminousRingTexture() {
+  _createSquareFrameTexture() {
     const size = 512;
-    const cx = size / 2;
-    const cy = size / 2;
-    const rInner = 160;
-    const rOuter = 198;
-
-    const c = document.createElement('canvas');
-    c.width = size;
-    c.height = size;
-    const ctx = c.getContext('2d', { colorSpace: 'srgb' }) || c.getContext('2d');
-
-    // 1. 璀璨外圈柔和流光光晕（仅覆盖圆环及外侧，照片中心区保持全透明避免透色）
-    const halo = ctx.createRadialGradient(cx, cy, rInner - 2, cx, cy, 252);
-    halo.addColorStop(0, 'rgba(255, 240, 175, 0)');
-    halo.addColorStop(0.22, 'rgba(255, 240, 175, 0.85)');
-    halo.addColorStop(0.55, 'rgba(255, 214, 110, 0.40)');
-    halo.addColorStop(0.82, 'rgba(255, 195, 88, 0.12)');
-    halo.addColorStop(1, 'rgba(255, 190, 80, 0)');
-    ctx.fillStyle = halo;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 252, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 2. 亮眼金属流金圆环主体
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, rOuter, 0, Math.PI * 2);
-    ctx.arc(cx, cy, rInner, 0, Math.PI * 2);
-    ctx.clip('evenodd');
-
-    const goldGrad = ctx.createLinearGradient(cx - rOuter, cy - rOuter, cx + rOuter, cy + rOuter);
-    goldGrad.addColorStop(0, '#fffce6');
-    goldGrad.addColorStop(0.24, '#ffe594');
-    goldGrad.addColorStop(0.5, '#e8b349');
-    goldGrad.addColorStop(0.76, '#fff4bf');
-    goldGrad.addColorStop(1, '#d89d38');
-    ctx.fillStyle = goldGrad;
-    ctx.fillRect(0, 0, size, size);
-
-    // 圆环中部高亮流光带
-    const ringMid = (rInner + rOuter) * 0.5;
-    const sheen = ctx.createRadialGradient(cx, cy, rInner, cx, cy, rOuter);
-    sheen.addColorStop(0, 'rgba(255, 255, 255, 0.45)');
-    sheen.addColorStop(0.5, 'rgba(255, 250, 225, 0.30)');
-    sheen.addColorStop(1, 'rgba(255, 255, 255, 0.48)');
-    ctx.strokeStyle = sheen;
-    ctx.lineWidth = rOuter - rInner;
-    ctx.beginPath();
-    ctx.arc(cx, cy, ringMid, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-
-    // 3. 内外高光金边描线
-    ctx.strokeStyle = 'rgba(255, 252, 232, 0.92)';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.arc(cx, cy, rOuter - 1.5, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.strokeStyle = 'rgba(255, 248, 214, 0.9)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(cx, cy, rInner + 2.5, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // 4. 环上两处星芒高光闪烁点
-    const drawGlint = (angle, len) => {
-      const gx = cx + Math.cos(angle) * (rOuter - 8);
-      const gy = cy + Math.sin(angle) * (rOuter - 8);
-      ctx.save();
-      ctx.translate(gx, gy);
-      const gGlow = ctx.createRadialGradient(0, 0, 1, 0, 0, len);
-      gGlow.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
-      gGlow.addColorStop(0.35, 'rgba(255, 242, 185, 0.65)');
-      gGlow.addColorStop(1, 'rgba(255, 230, 140, 0)');
-      ctx.fillStyle = gGlow;
-      ctx.beginPath();
-      ctx.arc(0, 0, len, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#ffffff';
-      for (let k = 0; k < 2; k++) {
-        ctx.beginPath();
-        ctx.ellipse(0, 0, len * 0.95, 2.2, (k * Math.PI) / 2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    };
-    drawGlint(-Math.PI * 0.74, 24);
-    drawGlint(Math.PI * 0.26, 20);
-
-    const frameTex = new THREE.CanvasTexture(c);
-    frameTex.colorSpace = THREE.SRGBColorSpace;
-    frameTex.generateMipmaps = true;
-    frameTex.minFilter = THREE.LinearMipmapLinearFilter;
-    frameTex.magFilter = THREE.LinearFilter;
-    frameTex.anisotropy = Math.min(8, this.renderer?.capabilities?.getMaxAnisotropy?.() || 4);
-    return frameTex;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.38)';
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 3;
+    ctx.fillStyle = '#e7e6cf';
+    ctx.fillRect(12, 12, 488, 488);
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+    ctx.strokeStyle = '#c3b68a';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(14, 14, 484, 484);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.minFilter = THREE.LinearMipmapLinearFilter;
+    texture.anisotropy = Math.min(8, this.renderer?.capabilities?.getMaxAnisotropy?.() || 4);
+    return texture;
   }
 
   getRaycastTargets() {
-    return this.items.map((it) => it.photoMesh);
+    return this.items.filter((it) => it.cardGroup.visible).map((it) => it.photoMesh);
   }
 
   getItemWorldPosition(id, out = new THREE.Vector3()) {
@@ -193,7 +115,7 @@ export class PhotoWall {
     tex.magFilter = THREE.LinearFilter;
     tex.anisotropy = Math.min(8, this.renderer?.capabilities?.getMaxAnisotropy?.() || 4);
 
-    // 居中裁剪为正方形画布，确保各种宽高比照片都能完美填满圆形徽章
+    // 居中裁剪为正方形画布，确保不同宽高比照片都能填满方形相框
     const img = new Image();
     if (/^https?:\/\//i.test(dataUrl)) img.crossOrigin = 'anonymous';
     img.onload = () => {
@@ -249,8 +171,8 @@ export class PhotoWall {
     this.items.push({
       id,
       dataUrl,
-      cardW: 1.10,
-      cardH: 1.10,
+      cardW: this.frameSize,
+      cardH: this.frameSize,
       cardGroup,
       frameMesh,
       photoMesh,
@@ -296,10 +218,10 @@ export class PhotoWall {
 
     for (let i = 0; i < total; i++) {
       const item = this.items[i];
-      // 树形挂件布局：沿外层螺旋轮廓均匀攀升，避开底座与顶星
+      // 树形挂件布局：沿树冠外侧螺旋环绕，避开底座与顶星
       const t = total === 1 ? 0.44 : 0.16 + (i / (total - 1)) * 0.62;
       const [r0, , y0] = helixPoint(t);
-      const r = r0 * 1.15 + 0.18;
+      const r = r0 * 1.15 + 1.0;
       const a = i * GOLDEN_ANGLE + 0.5;
       item.treeBase.set(r * Math.cos(a), y0, r * Math.sin(a));
 
@@ -342,7 +264,7 @@ export class PhotoWall {
     this.group.visible = true;
 
     const morph = smoothstep(0.0, 1.0, scatterFactor);
-    const scatterReveal = smoothstep(0.18, 0.72, scatterFactor);
+
     const spinTree = elapsed * 0.065;
     const cosT = Math.cos(spinTree);
     const sinT = Math.sin(spinTree);
@@ -393,10 +315,19 @@ export class PhotoWall {
         this._lookDummy.lookAt(camera.position);
         this._targetQuat.copy(this._lookDummy.quaternion);
 
-        // 圣诞树形态下完全隐藏照片，星云散开态以精巧尺寸悬浮；被准星锁定则微放大提示
-        const isHovered = mode === 'SCATTER' && item.id === hoveredId;
-        targetScale = (0.05 + 1.15 * scatterReveal) * introReveal * (isHovered ? 1.16 : 1.0);
-        targetOpacity = (mode === 'FOCUS' ? 0.24 : (isHovered ? 1.0 : 0.92)) * scatterReveal * introReveal;
+        // Both forms keep the square photographs visible while their orbits morph.
+        const isHovered = item.id === hoveredId;
+        targetScale = (0.92 + 0.23 * morph) * introReveal * (isHovered ? 1.12 : 1);
+        targetOpacity = (mode === 'FOCUS' ? 0.24 : (isHovered ? 1 : 0.94)) * introReveal;
+
+        // Keep orbiting cards inside narrow phone viewports without changing perspective.
+        this._projVec.copy(this._targetPos).project(camera);
+        if (this._projVec.z >= -1 && this._projVec.z <= 1) {
+          const edgeX = camera.aspect < 0.85 ? 0.74 : 0.88;
+          this._projVec.x = clamp(this._projVec.x, -edgeX, edgeX);
+          this._projVec.y = clamp(this._projVec.y, -0.72, 0.72);
+          this._targetPos.copy(this._projVec.unproject(camera));
+        }
       }
 
       const posSpeed = 1 - Math.exp(-dt * (isFocused ? 9.5 : 5.5));

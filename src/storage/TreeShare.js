@@ -31,6 +31,9 @@ export function treeShareIdentity(storage = localStorage) {
 }
 
 export async function requestTreeShare(input) {
+  if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+    throw new Error('照片云分享尚未配置，请使用首页的贺卡保存或配色分享。');
+  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 45_000);
   try {

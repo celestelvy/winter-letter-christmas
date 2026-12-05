@@ -94,6 +94,7 @@ const VERTEX_SHADER = /* glsl */ `
 uniform float u_time;
 uniform float u_pixelScale;
 uniform float u_sizeBoost;
+uniform float u_snow;
 uniform float u_scatter;
 uniform float u_scatterTwist;
 uniform float u_intro;
@@ -275,6 +276,9 @@ void main() {
     col *= mix(0.78 + 0.22 * smoothstep(-0.65, 0.65, facing), 1.0, morph * 0.65);
   }
 
+  if (kind == 5 || kind == 12) col *= u_snow;
+  if (kind == 0 || kind == 13 || kind == 14) col *= mix(0.22, 1.0, morph);
+  if (kind == 7 || kind == 6) col *= mix(0.55, 1.0, morph);
   v_color = col;
   v_phase = aPhase;
   v_speed = aSpeed;
@@ -461,6 +465,7 @@ export class TreeParticles {
       u_time: { value: 0 },
       u_pixelScale: { value: 500 },
       u_sizeBoost: { value: 1.14 },
+      u_snow: { value: 1 },
       u_densityNormalizer: { value: 1.45 },
       u_scatter: { value: 0 },
       u_scatterTwist: { value: 1.35 },

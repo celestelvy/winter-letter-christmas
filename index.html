@@ -3,62 +3,83 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#050308" />
+  <meta name="theme-color" content="#0b201b" />
   <meta name="referrer" content="no-referrer" />
-  <title>Galaxy Christmas Tree · 星河粒子圣诞树</title>
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/long-cang/index.css" />
+  <meta name="description" content="冬日来信，一棵为你点亮的粒子圣诞树。挑选颜色，写下祝福，保存属于你的圣诞贺卡。" />
+  <title>冬日来信 · A Little Christmas</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 </head>
 <body class="intro-pending">
-  <canvas id="scene" aria-label="3D 星河粒子圣诞树交互画布" tabindex="0"></canvas>
+  <header class="site-header">
+    <a class="wordmark" href="./" aria-label="冬日来信首页"><span class="brand-star" aria-hidden="true">✳</span><span>冬日来信<small>A LITTLE CHRISTMAS</small></span></a>
+    <nav class="workspace-tools" aria-label="圣诞树工具栏">
+      <div class="tool-category" role="group" aria-label="装饰与回忆">
+        <button id="btn-appearance" type="button" aria-expanded="false" aria-controls="appearance-panel"><span data-icon="palette"></span><span>外观</span><span class="chevron" data-icon="chevron"></span></button>
+        <button id="btn-photos" type="button"><span data-icon="photo"></span><span>照片</span><span id="photo-badge" class="photo-badge hidden">0</span></button>
+        <button id="btn-blessing" type="button"><span data-icon="pen"></span><span>祝福</span></button>
+        <button id="btn-cam" class="cam-btn" type="button" aria-label="开启或关闭手势控制"><span data-icon="hand"></span><span>手势</span><span class="cam-dot"></span></button>
+      </div>
+      <span class="tools-divider" aria-hidden="true"></span>
+      <div class="tool-category" role="group" aria-label="收藏与分享">
+        <button id="btn-save-card" class="save-button" type="button"><span data-icon="download"></span><span>收藏贺卡</span></button>
+        <button id="btn-share-card" type="button"><span data-icon="link"></span><span>分享</span></button>
+      </div>
+    </nav>
+    <button id="btn-mobile-share" class="mobile-share" type="button" aria-label="分享这棵圣诞树"><span data-icon="link"></span></button>
+  </header>
 
-  <h1
-    id="greeting"
-    class="greeting"
-    title="点击编辑祝福语（Enter 确认）"
-    aria-label="圣诞祝福语，点击可修改"
-  >Merry Christmas</h1>
+  <main class="christmas-workspace">
+    <section class="letter-column" aria-label="冬日寄语">
+      <div class="eyebrow">A LITTLE LIGHT. A LITTLE LOVE.</div>
+      <h1 id="greeting" class="greeting" tabindex="0" title="点击编辑标题，Enter 保存" aria-label="圣诞祝福标题，点击可修改">Merry Christmas</h1>
+      <p class="intro-copy">把冬天的星光，送给心里的人。</p>
+      <section class="christmas-countdown" aria-label="圣诞倒数">
+        <div class="countdown-heading"><span id="countdown-label">距离圣诞节还有</span><span class="countdown-date" id="countdown-date">DEC 25</span></div>
+        <div class="countdown-digits" role="timer" aria-live="off" aria-atomic="true"><span><strong id="countdown-days">00</strong><small>天</small></span><i>:</i><span><strong id="countdown-hours">00</strong><small>时</small></span><i>:</i><span><strong id="countdown-minutes">00</strong><small>分</small></span><i>:</i><span><strong id="countdown-seconds">00</strong><small>秒</small></span></div>
+      </section>
+      <div class="letter-note">
+        <span class="note-to" id="letter-to">TO: 亲爱的你</span>
+        <p id="letter-message">愿你所盼的，都如约而至。<br>愿这个冬天，有人陪你看雪。</p>
+        <span class="note-sign">With love, always.</span>
+      </div>
+    </section>
 
-  <div class="toolbar" role="toolbar" aria-label="圣诞树控制栏">
-    <button id="btn-rotate" class="tool-btn icon-btn" title="暂停/继续旋转 (Space)" aria-label="暂停自动旋转">❚❚</button>
-    <button id="btn-replay" class="tool-btn icon-btn" title="重播开场动画 (I)" aria-label="重播开场动画">✦</button>
-    <button id="btn-mode" class="tool-btn" title="切换圣诞树与星云散开 (X)" aria-label="切换树形或星云模式">
-      <span id="mode-label">星云散开</span>
-    </button>
+    <section class="tree-stage" aria-label="互动圣诞树">
+      <div class="orbit orbit-one" aria-hidden="true"></div><div class="orbit orbit-two" aria-hidden="true"></div>
+      <canvas id="scene" aria-label="可拖拽旋转、滚轮缩放的 3D 粒子圣诞树" tabindex="0"></canvas>
+      <div class="tree-caption"><span class="caption-line"></span><span id="theme-caption">01 — 松间暖金</span><span class="caption-line"></span></div>
+    </section>
 
-    <div class="divider" aria-hidden="true"></div>
+    <aside id="appearance-panel" class="customizer toolbar" aria-label="圣诞树外观" hidden>
+      <div class="panel-handle" aria-hidden="true"></div>
+      <div class="panel-heading"><div><span class="eyebrow">A TOUCH OF YOURS</span><h2>装点圣诞树</h2></div><button id="btn-appearance-close" class="panel-close" type="button" aria-label="收起外观面板"><span data-icon="close"></span></button></div>
+      <div class="panel-tabs" role="tablist" aria-label="外观设置分类"><button id="tab-palette" type="button" role="tab" aria-selected="true" aria-controls="panel-palette" tabindex="0"><span data-icon="palette"></span>配色</button><button id="tab-ambience" type="button" role="tab" aria-selected="false" aria-controls="panel-ambience" tabindex="-1"><span data-icon="sparkles"></span>氛围</button></div>
+      <div id="panel-palette" role="tabpanel" aria-labelledby="tab-palette">
+        <section class="control-section"><div class="control-label"><h3>冬日色谱</h3><span>选择一份心情</span></div><div id="theme-group" class="theme-group" role="group" aria-label="主题配色"></div></section>
+        <section class="control-section custom-colors"><div class="control-label"><h3>自己的颜色</h3><span>随心点亮</span></div><div class="color-row"><label for="color-tree"><span class="color-input-wrap"><input type="color" id="color-tree" value="#76b88b" aria-label="自定义树身颜色"></span><span>树身</span><output id="color-tree-value">#76B88B</output></label><label for="color-star"><span class="color-input-wrap"><input type="color" id="color-star" value="#f8d47b" aria-label="自定义星光颜色"></span><span>星光</span><output id="color-star-value">#F8D47B</output></label></div></section>
+        <p class="panel-note"><span data-icon="sparkles"></span>你选的颜色，会留在这棵树上。</p>
+      </div>
+      <div id="panel-ambience" role="tabpanel" aria-labelledby="tab-ambience" hidden>
+        <section class="control-section motion-controls"><div class="control-label"><h3>让星光呼吸</h3><span>慢一点，也很好</span></div><label class="slider-label" for="range-speed"><span>流动速度</span><output id="speed-value">轻柔</output></label><input id="range-speed" type="range" min="0.2" max="2" step="0.05" value="0.7" aria-label="流动速度"><label class="slider-label" for="range-glow"><span>星光亮度</span><output id="glow-value">恰好</output></label><input id="range-glow" type="range" min="0.2" max="1.4" step="0.05" value="0.65" aria-label="星光亮度"><div class="toggle-row"><span><span data-icon="snow"></span>飘一点雪</span><button id="toggle-snow" class="toggle" type="button" role="switch" aria-checked="true" aria-label="飘雪"><span></span></button></div></section>
+        <div class="quality-setting"><label for="select-quality">渲染画质</label><select id="select-quality" aria-label="渲染画质"><option value="low">流畅</option><option value="medium" selected>标准</option><option value="high">精细</option></select></div>
+      </div>
+      <a id="make-own-tree" class="tool-btn hidden">制作我的圣诞树</a>
+    </aside>
 
-    <div id="theme-group" class="theme-group" role="group" aria-label="主题配色切换"></div>
+    <div class="scene-controls" aria-label="视角与场景控制">
+      <div class="scene-modes" role="group" aria-label="粒子形态"><button type="button" id="view-tree" class="selected" aria-pressed="true"><span data-icon="tree"></span>圣诞树</button><button type="button" id="view-scatter" aria-pressed="false"><span data-icon="sparkles"></span>漫天星河</button></div>
+      <span class="scene-divider" aria-hidden="true"></span>
+      <div class="scene-actions"><button id="btn-rotate" type="button" title="暂停自动旋转（空格）" aria-label="暂停自动旋转">Ⅱ</button><button id="btn-replay" type="button" title="重新点亮（I）" aria-label="重播开场动画"><span data-icon="replay"></span></button><button id="btn-reset" type="button" title="重置视角（R）" aria-label="重置视角"><span data-icon="reset"></span></button><button id="btn-full" type="button" title="全屏（F）" aria-label="全屏"><span data-icon="expand"></span></button><button id="btn-toolbar-hide" type="button" title="沉浸欣赏（H）" aria-label="沉浸欣赏"><span data-icon="eye"></span></button></div>
+    </div>
+    <p id="hint" class="hint">拖动旋转 · 滚轮缩放 · 轻触洒落星光</p>
+  </main>
+  <button id="btn-toolbar-show" class="toolbar-restore hidden" type="button">退出沉浸 <span>↗</span></button>
+  <button id="btn-mode" class="hidden" type="button"><span id="mode-label"></span></button>
+  <footer class="site-footer"><span class="footer-season">DECEMBER 25 <span>✧</span> WITH LOVE, ALWAYS.</span><button id="btn-about" type="button">关于这棵树 <span>↗</span></button></footer>
+  <div id="toast" role="status" class="toast" aria-live="polite"></div>
+  <dialog id="about-dialog" class="tree-share-dialog"><div class="photo-modal-header"><strong>关于冬日来信</strong><form method="dialog"><button class="cam-close" aria-label="关闭">×</button></form></div><p>一棵可以变换颜色、收藏祝福的粒子圣诞树。</p><p>感谢 @zwxll 大佬的 GitHub 开源项目。</p><a href="https://github.com/celestelvy/winter-letter-christmas" target="_blank" rel="noopener noreferrer" class="tool-btn">本项目 GitHub 源码 ↗</a></dialog>
 
-    <div class="divider mobile-break" aria-hidden="true"></div>
-
-    <label class="quality-wrap" for="select-quality">
-      <span class="quality-title">画质</span>
-      <select id="select-quality" aria-label="渲染画质">
-        <option value="low">流畅</option>
-        <option value="medium" selected>标准</option>
-        <option value="high">精细</option>
-      </select>
-    </label>
-
-    <button id="btn-cam" class="tool-btn cam-btn" title="开启摄像头手势交互" aria-label="开启或关闭手势控制">
-      <span class="cam-dot" aria-hidden="true"></span>
-      <span>手势</span>
-    </button>
-    <button id="btn-photos" class="tool-btn" title="管理交互照片挂件 (G)" aria-label="管理照片挂件">
-      <span>照片</span>
-      <span id="photo-badge" class="photo-badge hidden">0</span>
-    </button>
-    <button id="btn-blessing" class="tool-btn" title="编辑开场结束后的祝福文字" aria-label="编辑祝福文字">祝福</button>
-    <a id="make-own-tree" class="tool-btn hidden">制作我的圣诞树</a>
-
-    <button id="btn-reset" class="tool-btn" title="重置视角 (R)" aria-label="重置相机视角">重置</button>
-    <button id="btn-full" class="tool-btn" title="切换全屏 (F)" aria-label="切换全屏">全屏</button>
-    <button id="btn-toolbar-hide" class="tool-btn" title="隐藏控制栏 (H)" aria-label="隐藏控制栏">隐藏</button>
-  </div>
-  <button id="btn-toolbar-show" class="toolbar-restore hidden" type="button" title="显示控制栏 (H)" aria-label="显示控制栏">显示</button>
-
-  <div id="intro-poetry" class="intro-poetry hidden" aria-hidden="true">
+<div id="intro-poetry" class="intro-poetry hidden" aria-hidden="true">
     <div id="poetry-letter" class="poetry-letter" title="点击编辑祝福文字">
       <div id="poetry-to" class="poetry-to"></div>
       <div id="poetry-lines" class="poetry-lines"></div>
@@ -103,11 +124,11 @@
       <div id="photo-edit-actions" class="photo-modal-actions">
         <button id="btn-photo-upload" class="tool-btn active">上传照片</button>
         <button id="btn-photo-clear" class="tool-btn">清空</button>
-        <button id="btn-tree-share" class="tool-btn">分享圣诞树</button>
-        <button id="btn-tree-share-manage" class="tool-btn">管理分享</button>
+        <button id="btn-tree-share" class="tool-btn hidden">照片云分享</button>
+        <button id="btn-tree-share-manage" class="tool-btn hidden">管理分享</button>
       </div>
       <div id="photo-grid" class="photo-grid"></div>
-      <p class="photo-modal-tip">圣诞树形态保持纯净不显示照片 · 张掌或切换「星云散开」后照片浮现，点击或捏合可放大观赏</p>
+      <p class="photo-modal-tip">方形照片会环绕圣诞树与星河，点击照片可放大观赏。照片仅保存在当前浏览器。</p>
     </div>
   </div>
 
@@ -144,9 +165,7 @@
     </div>
   </div>
 
-  <div id="hint" class="hint">拖拽旋转 · 滚轮缩放 · 点击撒星光/照片 · G 抓照片 · Space 暂停 · X 星云</div>
-  <div id="status" class="status">正在点亮星河…</div>
-  <div class="brand-mark" aria-hidden="true">✧ Galaxy Christmas Tree ✧</div>
+  <div id="status" class="status" aria-live="off">正在点亮星光…</div>
 
   <div id="webgl-error" class="error-overlay hidden">
     <strong id="webgl-error-title">无法启动 3D 星河场景</strong>
