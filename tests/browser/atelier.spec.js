@@ -310,7 +310,8 @@ test('about credits the author and links to the new source repository', async ({
 });
 
 test('Christmas countdown updates with the clock and celebrates December 25', async ({ page }) => {
-  await page.clock.install({ time: new Date(2026, 11, 24, 23, 59, 58) });
+  await page.clock.install({ time: new Date(2026, 11, 24, 23, 59, 57) });
+  await page.clock.pauseAt(new Date(2026, 11, 24, 23, 59, 58));
   await page.reload();
   await expect(page.locator('#countdown-days')).toHaveText('00');
   await expect(page.locator('#countdown-seconds')).toHaveText('02');
