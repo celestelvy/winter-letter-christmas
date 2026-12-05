@@ -547,6 +547,8 @@ export class Experience {
       this.scatterFactor = 0;
       this.introProgress = 1;
       this.photoWall.setVisible(false);
+      // An exported card always uses the selected colors, even mid-transition.
+      this._lerpTheme(10);
       this.treeParticles.update(0, this.elapsed, pixelScale, 0, 1);
       this.ribbonMesh.update(this.elapsed, 0, this.lerpState.ribbonColor, 1);
       this._updateCamera();
@@ -864,7 +866,7 @@ export class Experience {
       if (!this.active) return;
       this.rafId = requestAnimationFrame(tick);
 
-      if (document.hidden) {
+      if (document.hidden || document.querySelector('dialog[open], .photo-modal:not(.hidden)')) {
         this.lastTs = 0;
         return;
       }
